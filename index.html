@@ -42,7 +42,21 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" />
   </noscript>
-  <script type="module" crossorigin src="./assets/index-CxvECNMY.js"></script>
+  <script>
+    (function () {
+      var KEY = 'gt-unlocked';
+      function startApp() {
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.src = './assets/index-CxvECNMY.js';
+        document.head.appendChild(s);
+      }
+      var already = false;
+      try { already = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+      if (already) { startApp(); }
+      window.__gtUnlock = startApp;
+    })();
+  </script>
   <link rel="stylesheet" crossorigin href="./assets/index-BpWkge-a.css">
 </head>
 <body class="intro-pending">
@@ -263,6 +277,42 @@
     <p id="webgl-error-text">请使用支持 WebGL2 的最新版 Chrome、Edge、Safari 或 Firefox，并开启硬件加速。</p>
     <div id="share-fallback" class="hidden"></div>
   </div>
+
+  <!-- Private page: ask for a passcode before showing anything -->
+  <div id="page-lock" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#050308;color:#fff5d8;font-family:Georgia,'Songti SC',serif;">
+    <form id="page-lock-form" style="text-align:center;width:min(360px,86vw);">
+      <div style="font-size:30px;letter-spacing:.12em;margin-bottom:6px;">✦</div>
+      <div style="font-size:15px;letter-spacing:.3em;color:#e9c978;margin-bottom:22px;">PRIVATE PAGE</div>
+      <input id="page-lock-input" type="password" autocomplete="off" placeholder="输入访问密码" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(255,243,210,.3);border-radius:6px;background:rgba(255,255,255,.06);color:#fff5d8;font-size:15px;outline:none;" />
+      <button type="submit" style="width:100%;margin-top:12px;padding:11px 14px;border:0;border-radius:6px;background:#e9c978;color:#1a1408;font-size:15px;font-weight:700;cursor:pointer;">进入</button>
+      <div id="page-lock-msg" style="height:18px;margin-top:12px;font-size:13px;color:#ff8a8a;"></div>
+    </form>
+  </div>
+  <script>
+    (function () {
+      var KEY = 'gt-unlocked';
+      var PASS = '20261224';
+      var lock = document.getElementById('page-lock');
+      var form = document.getElementById('page-lock-form');
+      var input = document.getElementById('page-lock-input');
+      var msg = document.getElementById('page-lock-msg');
+      if (!lock || !form || !input) return;
+      try { if (sessionStorage.getItem(KEY) === '1') { lock.style.display = 'none'; return; } } catch (e) {}
+      input.focus();
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (input.value === PASS) {
+          try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+          lock.style.display = 'none';
+          if (typeof window.__gtUnlock === 'function') window.__gtUnlock();
+        } else {
+          msg.textContent = '密码不正确';
+          input.value = '';
+          input.focus();
+        }
+      });
+    })();
+  </script>
 
 </body>
 </html>
